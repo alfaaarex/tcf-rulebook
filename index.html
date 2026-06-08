@@ -1,0 +1,1197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>TCF Constitution — The Carcino Foundation</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --ink:#1a1a2e; --ink-soft:#2d2d4e; --ink-faint:rgba(26,26,46,0.45);
+  --paper:#f5f2ec; --paper-warm:#ede8df; --paper-mid:#e5e0d5;
+  --accent:#9875c1; --accent-light:#c4a8e8; --accent-dim:rgba(152,117,193,0.13);
+  --gold:#c9a84c; --gold-dim:rgba(201,168,76,0.14);
+  --danger:#c0392b; --success:#27ae60;
+  --rule:rgba(26,26,46,0.11);
+  --sidebar-w:272px;
+  --toolbar-h:52px;
+  --fd:'DM Serif Display',Georgia,serif;
+  --fb:'DM Sans',sans-serif;
+  --fm:'DM Mono',monospace;
+  --shadow:0 2px 16px rgba(26,26,46,0.10);
+  --shadow-lg:0 8px 40px rgba(26,26,46,0.16);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{font-family:var(--fb);background:var(--paper);color:var(--ink);display:flex;min-height:100vh;overflow-x:hidden;}
+
+/* ═══ SIDEBAR ═══ */
+#sidebar{
+  position:fixed;top:0;left:0;width:var(--sidebar-w);height:100vh;
+  background:var(--ink);color:var(--paper);display:flex;flex-direction:column;
+  z-index:200;overflow-y:auto;transition:transform 0.3s cubic-bezier(.4,0,.2,1);
+}
+.sb-head{padding:28px 22px 18px;border-bottom:1px solid rgba(255,255,255,0.07);}
+.sb-logo{font-family:var(--fm);font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--accent-light);margin-bottom:5px;}
+.sb-title{font-family:var(--fd);font-size:19px;line-height:1.2;color:#fff;}
+.sb-sub{font-size:10px;color:rgba(255,255,255,0.35);margin-top:3px;font-family:var(--fm);}
+.sb-nav{padding:12px 0;flex:1;}
+.nav-group-label{font-family:var(--fm);font-size:9px;letter-spacing:.22em;text-transform:uppercase;color:rgba(255,255,255,.28);padding:14px 22px 5px;}
+.nav-link{display:flex;align-items:center;gap:8px;padding:8px 22px;font-size:12.5px;color:rgba(255,255,255,.6);text-decoration:none;border-left:2px solid transparent;cursor:pointer;transition:all .15s;user-select:none;}
+.nav-link:hover,.nav-link.active{color:#fff;background:rgba(255,255,255,.06);border-left-color:var(--accent);}
+.nav-link.sub{padding-left:34px;font-size:11.5px;color:rgba(255,255,255,.4);}
+.nav-link.sub:hover{color:rgba(255,255,255,.78);}
+.nav-link .dot{width:5px;height:5px;border-radius:50%;flex-shrink:0;}
+.sb-foot{padding:14px 22px;border-top:1px solid rgba(255,255,255,.07);}
+#edit-toggle-btn{
+  width:100%;padding:9px 12px;border-radius:5px;
+  border:1px solid rgba(152,117,193,.4);background:rgba(152,117,193,.1);
+  color:var(--accent-light);font-family:var(--fm);font-size:10.5px;letter-spacing:.1em;
+  cursor:pointer;transition:all .2s;text-transform:uppercase;display:flex;align-items:center;justify-content:center;gap:7px;
+}
+#edit-toggle-btn:hover{background:rgba(152,117,193,.22);border-color:var(--accent);color:#fff;}
+#edit-toggle-btn.active{background:var(--accent);border-color:var(--accent);color:#fff;}
+.sb-ver{text-align:center;font-family:var(--fm);font-size:9.5px;color:rgba(255,255,255,.18);margin-top:9px;}
+
+/* ═══ TOOLBAR ═══ */
+#toolbar{
+  display:none;position:fixed;top:0;left:var(--sidebar-w);right:0;height:var(--toolbar-h);
+  background:#1e1e36;border-bottom:1px solid rgba(255,255,255,.07);
+  z-index:190;align-items:center;gap:3px;padding:0 14px;
+  box-shadow:0 3px 18px rgba(0,0,0,.32);
+  overflow-x:auto;overflow-y:hidden;
+}
+#toolbar::-webkit-scrollbar{height:3px;}
+#toolbar::-webkit-scrollbar-track{background:transparent;}
+#toolbar::-webkit-scrollbar-thumb{background:rgba(255,255,255,.15);border-radius:3px;}
+#toolbar.visible{display:flex;}
+
+/* Groups & Separators */
+.tb-group{display:flex;align-items:center;gap:3px;flex-shrink:0;}
+.tb-sep{width:1px;height:26px;background:rgba(255,255,255,.1);margin:0 5px;flex-shrink:0;}
+.tb-spacer{flex:1;min-width:8px;}
+
+/* ── Core labeled button ── */
+.tb-btn{
+  display:inline-flex;align-items:center;gap:5px;
+  padding:0 10px;height:32px;border-radius:6px;border:1px solid transparent;
+  background:rgba(255,255,255,.05);
+  color:rgba(255,255,255,.68);
+  cursor:pointer;transition:all .15s cubic-bezier(.4,0,.2,1);
+  font-family:var(--fm);font-size:10px;letter-spacing:.06em;
+  white-space:nowrap;flex-shrink:0;position:relative;
+  text-transform:uppercase;
+}
+.tb-btn .tb-ico{font-size:13px;line-height:1;flex-shrink:0;}
+.tb-btn .tb-lbl{font-size:9.5px;letter-spacing:.07em;}
+.tb-btn:hover{
+  background:rgba(255,255,255,.11);
+  border-color:rgba(255,255,255,.13);
+  color:#fff;
+  transform:translateY(-1px);
+  box-shadow:0 3px 10px rgba(0,0,0,.25);
+}
+.tb-btn:active{transform:translateY(0);box-shadow:none;}
+.tb-btn.active{
+  background:rgba(152,117,193,.28);
+  border-color:rgba(152,117,193,.5);
+  color:var(--accent-light);
+}
+/* Icon-only compact buttons (B I U S) */
+.tb-btn.icon-only{
+  width:32px;padding:0;justify-content:center;
+}
+.tb-btn.icon-only .tb-ico{font-size:14px;}
+
+/* Style select */
+.tb-select{
+  height:32px;padding:0 10px;border-radius:6px;
+  border:1px solid rgba(255,255,255,.12);
+  background:rgba(255,255,255,.07);color:rgba(255,255,255,.8);
+  font-family:var(--fm);font-size:10px;letter-spacing:.06em;cursor:pointer;outline:none;
+  transition:all .15s;
+}
+.tb-select:hover{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.2);}
+.tb-select:focus{border-color:var(--accent);}
+.tb-select option{background:#1a1a2e;color:#fff;}
+
+/* Action buttons (right side) */
+.tb-action-btn{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:0 13px;height:32px;border-radius:6px;
+  font-family:var(--fm);font-size:10px;letter-spacing:.08em;
+  text-transform:uppercase;cursor:pointer;transition:all .18s;
+  white-space:nowrap;flex-shrink:0;border:1px solid transparent;
+}
+.tb-action-btn.ghost{
+  background:rgba(255,255,255,.06);
+  border-color:rgba(255,255,255,.12);
+  color:rgba(255,255,255,.7);
+}
+.tb-action-btn.ghost:hover{
+  background:rgba(255,255,255,.13);
+  border-color:rgba(255,255,255,.22);
+  color:#fff;transform:translateY(-1px);
+  box-shadow:0 3px 10px rgba(0,0,0,.2);
+}
+.tb-save-btn{
+  background:var(--accent);border-color:var(--accent);color:#fff;
+}
+.tb-save-btn:hover{background:#7d5eab;border-color:#7d5eab;transform:translateY(-1px);box-shadow:0 3px 12px rgba(152,117,193,.4);}
+.tb-save-btn:active{transform:translateY(0);}
+.tb-save-btn.saved{background:var(--success);border-color:var(--success);}
+.tb-btn-ico{font-size:13px;}
+
+/* ═══ MAIN ═══ */
+#main{
+  margin-left:var(--sidebar-w);flex:1;max-width:860px;
+  padding:56px 64px 120px;transition:padding-top .2s;
+}
+#main.with-toolbar{padding-top:calc(var(--toolbar-h) + 40px);}
+
+/* ═══ DOC HEADER ═══ */
+.doc-header{padding-bottom:40px;border-bottom:2px solid var(--ink);margin-bottom:52px;}
+.doc-header::before{content:'';display:block;width:44px;height:3px;background:var(--accent);margin-bottom:18px;}
+.doc-eyebrow{font-family:var(--fm);font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--accent);margin-bottom:10px;}
+.doc-title{font-family:var(--fd);font-size:50px;line-height:1.08;color:var(--ink);margin-bottom:10px;}
+.doc-subtitle{font-size:14.5px;color:var(--ink-faint);max-width:480px;line-height:1.7;}
+.doc-meta{display:flex;gap:22px;margin-top:22px;flex-wrap:wrap;}
+.meta-item{display:flex;flex-direction:column;gap:2px;}
+.meta-label{font-family:var(--fm);font-size:9px;letter-spacing:.15em;text-transform:uppercase;color:rgba(26,26,46,.38);}
+.meta-value{font-size:13px;color:var(--ink);font-weight:500;}
+
+/* ═══ SECTIONS ═══ */
+.section{margin-bottom:60px;scroll-margin-top:28px;}
+.section-number{font-family:var(--fm);font-size:10.5px;letter-spacing:.15em;color:var(--accent);text-transform:uppercase;margin-bottom:5px;}
+.section-title{font-family:var(--fd);font-size:28px;color:var(--ink);margin-bottom:18px;padding-bottom:11px;border-bottom:1px solid var(--rule);}
+.subsection{margin:26px 0;}
+.subsection-title{font-family:var(--fd);font-size:18px;color:var(--ink-soft);margin-bottom:12px;font-style:italic;}
+.body-text{font-size:14px;line-height:1.82;color:rgba(26,26,46,.83);}
+.body-text p{margin-bottom:11px;}
+.section-divider{border:none;border-top:1px solid var(--rule);margin:38px 0;}
+
+/* ═══ LISTS ═══ */
+.numbered-list{list-style:none;counter-reset:steps;}
+.numbered-list li{counter-increment:steps;display:flex;gap:14px;margin-bottom:12px;font-size:14px;line-height:1.75;color:rgba(26,26,46,.83);}
+.numbered-list li::before{content:counter(steps,decimal-leading-zero);font-family:var(--fm);font-size:10.5px;color:var(--accent);min-width:22px;padding-top:3px;flex-shrink:0;}
+
+/* ═══ CALLOUTS ═══ */
+.callout{border-left:3px solid var(--gold);background:var(--gold-dim);padding:14px 18px;margin:18px 0;border-radius:0 4px 4px 0;}
+.callout.purple{border-left-color:var(--accent);background:var(--accent-dim);}
+.callout.danger{border-left-color:var(--danger);background:rgba(192,57,43,.08);}
+.callout-label{font-family:var(--fm);font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);margin-bottom:5px;}
+.callout.purple .callout-label{color:var(--accent);}
+.callout.danger .callout-label{color:var(--danger);}
+.callout p{font-size:13.5px;line-height:1.7;color:rgba(26,26,46,.8);}
+
+/* ═══ TABLE ═══ */
+.doc-table{width:100%;border-collapse:collapse;margin:18px 0;font-size:13px;}
+.doc-table th{background:var(--ink);color:var(--paper);padding:9px 13px;text-align:left;font-family:var(--fm);font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;}
+.doc-table td{padding:9px 13px;border-bottom:1px solid var(--rule);color:rgba(26,26,46,.8);line-height:1.55;}
+.doc-table tr:hover td{background:var(--paper-warm);}
+
+/* ═══ DEPT TABS ═══ */
+.dept-tabs{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:22px;}
+.dept-tab{padding:6px 14px;border-radius:3px;font-family:var(--fm);font-size:10.5px;letter-spacing:.08em;cursor:pointer;border:1px solid var(--rule);background:transparent;color:rgba(26,26,46,.55);transition:all .15s;text-transform:uppercase;}
+.dept-tab:hover{border-color:var(--accent);color:var(--accent);}
+.dept-tab.active{background:var(--accent);border-color:var(--accent);color:#fff;}
+.dept-panel{display:none;}
+.dept-panel.active{display:block;}
+.dept-badge{display:inline-block;padding:2px 9px;border-radius:2px;font-family:var(--fm);font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;margin-bottom:10px;}
+.badge-leadership{background:rgba(201,168,76,.15);color:#8a6d1e;border:1px solid rgba(201,168,76,.3);}
+.badge-writers{background:rgba(152,117,193,.12);color:#6a4a9e;border:1px solid rgba(152,117,193,.25);}
+.badge-design{background:rgba(231,111,81,.1);color:#a0432a;border:1px solid rgba(231,111,81,.2);}
+.badge-dev{background:rgba(42,157,143,.1);color:#1a6b61;border:1px solid rgba(42,157,143,.2);}
+.badge-pr{background:rgba(38,70,83,.1);color:#1a3640;border:1px solid rgba(38,70,83,.2);}
+
+/* ═══ COMMENTS ═══ */
+.comment-marker{
+  display:inline-block;width:16px;height:16px;border-radius:50%;
+  background:var(--gold);color:#fff;font-family:var(--fm);font-size:9px;
+  text-align:center;line-height:16px;cursor:pointer;margin-left:4px;
+  vertical-align:middle;flex-shrink:0;transition:transform .15s;
+  box-shadow:0 1px 4px rgba(0,0,0,.2);
+}
+.comment-marker:hover{transform:scale(1.2);}
+.comment-bubble{
+  position:absolute;background:#fff;border:1px solid var(--rule);
+  border-radius:6px;padding:12px 14px;box-shadow:var(--shadow-lg);
+  width:260px;z-index:250;font-size:12.5px;line-height:1.6;
+  color:var(--ink-soft);display:none;
+}
+.comment-bubble.open{display:block;}
+.comment-bubble-author{font-family:var(--fm);font-size:9px;letter-spacing:.1em;color:var(--accent);text-transform:uppercase;margin-bottom:4px;}
+.comment-bubble-close{float:right;cursor:pointer;color:var(--ink-faint);font-size:14px;line-height:1;margin-left:8px;}
+.comment-bubble-close:hover{color:var(--danger);}
+
+/* ═══ CHANGE HISTORY ═══ */
+#history-panel{
+  position:fixed;top:0;right:-360px;width:360px;height:100vh;
+  background:var(--paper);border-left:1px solid var(--rule);z-index:190;
+  display:flex;flex-direction:column;transition:right .3s cubic-bezier(.4,0,.2,1);
+  box-shadow:-4px 0 24px rgba(0,0,0,.08);
+}
+#history-panel.open{right:0;}
+.hp-head{padding:22px 20px 16px;border-bottom:1px solid var(--rule);display:flex;align-items:center;justify-content:space-between;}
+.hp-title{font-family:var(--fd);font-size:19px;}
+.hp-close{cursor:pointer;color:var(--ink-faint);font-size:20px;line-height:1;transition:color .15s;}
+.hp-close:hover{color:var(--ink);}
+.hp-list{flex:1;overflow-y:auto;padding:12px 0;}
+.hp-entry{padding:12px 20px;border-bottom:1px solid var(--rule);cursor:pointer;transition:background .15s;}
+.hp-entry:hover{background:var(--paper-warm);}
+.hp-entry-time{font-family:var(--fm);font-size:9.5px;color:var(--ink-faint);margin-bottom:3px;}
+.hp-entry-label{font-size:13px;color:var(--ink-soft);}
+.hp-restore-btn{padding:4px 10px;border-radius:3px;border:1px solid var(--rule);background:transparent;font-family:var(--fm);font-size:9.5px;cursor:pointer;color:var(--accent);margin-top:5px;transition:all .15s;}
+.hp-restore-btn:hover{background:var(--accent);color:#fff;border-color:var(--accent);}
+.hp-empty{text-align:center;padding:40px 20px;color:var(--ink-faint);font-size:13px;}
+
+/* ═══ ADD SECTION PANEL ═══ */
+#add-section-panel{
+  position:fixed;top:0;right:-400px;width:400px;height:100vh;
+  background:var(--paper);border-left:1px solid var(--rule);z-index:190;
+  display:flex;flex-direction:column;transition:right .3s cubic-bezier(.4,0,.2,1);
+  box-shadow:-4px 0 24px rgba(0,0,0,.08);
+}
+#add-section-panel.open{right:0;}
+.asp-head{padding:22px 20px 16px;border-bottom:1px solid var(--rule);}
+.asp-title{font-family:var(--fd);font-size:20px;margin-bottom:4px;}
+.asp-sub{font-size:12.5px;color:var(--ink-faint);}
+.asp-body{flex:1;overflow-y:auto;padding:20px;}
+.asp-label{font-family:var(--fm);font-size:9.5px;letter-spacing:.15em;text-transform:uppercase;color:var(--ink-faint);margin-bottom:6px;display:block;}
+.asp-input{
+  width:100%;padding:9px 12px;border:1.5px solid var(--rule);border-radius:4px;
+  font-family:var(--fb);font-size:13.5px;background:var(--paper-warm);
+  color:var(--ink);outline:none;transition:border-color .15s;margin-bottom:14px;
+}
+.asp-input:focus{border-color:var(--accent);}
+.asp-textarea{
+  width:100%;padding:9px 12px;border:1.5px solid var(--rule);border-radius:4px;
+  font-family:var(--fb);font-size:13.5px;background:var(--paper-warm);
+  color:var(--ink);outline:none;transition:border-color .15s;resize:vertical;
+  min-height:100px;margin-bottom:14px;line-height:1.6;
+}
+.asp-textarea:focus{border-color:var(--accent);}
+.asp-template-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px;}
+.asp-template{
+  padding:10px 12px;border:1.5px solid var(--rule);border-radius:4px;
+  cursor:pointer;transition:all .15s;background:transparent;text-align:left;
+}
+.asp-template:hover,.asp-template.selected{border-color:var(--accent);background:var(--accent-dim);}
+.asp-template-name{font-family:var(--fm);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);margin-bottom:3px;}
+.asp-template-desc{font-size:11.5px;color:var(--ink-faint);}
+.asp-foot{padding:14px 20px;border-top:1px solid var(--rule);display:flex;gap:8px;}
+.btn-primary{flex:1;padding:10px;background:var(--accent);color:#fff;border:none;border-radius:4px;font-family:var(--fm);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;transition:background .15s;}
+.btn-primary:hover{background:#7d5eab;}
+.btn-ghost{padding:10px 14px;background:transparent;color:rgba(26,26,46,.5);border:1.5px solid var(--rule);border-radius:4px;font-family:var(--fm);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;transition:all .15s;}
+.btn-ghost:hover{border-color:var(--ink);color:var(--ink);}
+
+/* ═══ FIND & REPLACE ═══ */
+#find-bar{
+  display:none;position:fixed;top:var(--toolbar-h);left:var(--sidebar-w);
+  background:var(--ink-soft);border-bottom:1px solid rgba(255,255,255,.1);
+  padding:8px 16px;z-index:180;display:none;align-items:center;gap:10px;
+  box-shadow:0 2px 8px rgba(0,0,0,.2);
+}
+#find-bar.visible{display:flex;}
+.fr-input{
+  height:28px;padding:0 10px;border-radius:4px;border:1px solid rgba(255,255,255,.18);
+  background:rgba(255,255,255,.1);color:#fff;font-family:var(--fb);font-size:12.5px;
+  outline:none;width:160px;
+}
+.fr-input::placeholder{color:rgba(255,255,255,.35);}
+.fr-input:focus{border-color:var(--accent-light);}
+.fr-label{font-family:var(--fm);font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.4);}
+.fr-count{font-family:var(--fm);font-size:10px;color:rgba(255,255,255,.45);min-width:40px;}
+.fr-btn{padding:4px 10px;border-radius:3px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);color:rgba(255,255,255,.75);font-family:var(--fm);font-size:10px;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;transition:all .15s;}
+.fr-btn:hover{background:rgba(255,255,255,.18);color:#fff;}
+.fr-close{color:rgba(255,255,255,.4);cursor:pointer;font-size:18px;margin-left:4px;transition:color .15s;}
+.fr-close:hover{color:#fff;}
+mark.highlight{background:rgba(201,168,76,.45);border-radius:2px;padding:0 1px;}
+mark.highlight.current{background:var(--gold);color:var(--ink);}
+
+/* ═══ WORD COUNT ═══ */
+#wc-bar{
+  position:fixed;bottom:0;left:var(--sidebar-w);right:0;height:28px;
+  background:var(--ink);border-top:1px solid rgba(255,255,255,.07);
+  display:none;align-items:center;padding:0 16px;gap:18px;z-index:180;
+}
+#wc-bar.visible{display:flex;}
+.wc-item{font-family:var(--fm);font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.35);}
+.wc-item span{color:rgba(255,255,255,.65);margin-left:5px;}
+
+/* ═══ INLINE COMMENT INPUT ═══ */
+.inline-comment-input{
+  display:none;position:absolute;background:var(--paper);border:1.5px solid var(--accent);
+  border-radius:6px;padding:10px 12px;box-shadow:var(--shadow-lg);width:260px;z-index:300;
+}
+.inline-comment-input textarea{
+  width:100%;border:none;outline:none;font-family:var(--fb);font-size:12.5px;
+  background:transparent;color:var(--ink);resize:none;height:60px;line-height:1.5;
+}
+.inline-comment-input-btns{display:flex;gap:6px;margin-top:8px;}
+.ic-btn{padding:4px 10px;border-radius:3px;font-family:var(--fm);font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;border:none;}
+.ic-post{background:var(--accent);color:#fff;}
+.ic-cancel{background:var(--paper-mid);color:var(--ink-faint);}
+
+/* ═══ MODAL ═══ */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(10,10,20,.65);backdrop-filter:blur(5px);z-index:400;align-items:center;justify-content:center;}
+.modal-overlay.open{display:flex;}
+.modal{background:var(--paper);border-radius:8px;padding:34px;width:380px;box-shadow:var(--shadow-lg);}
+.modal-eyebrow{font-family:var(--fm);font-size:9.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--accent);margin-bottom:7px;}
+.modal-title{font-family:var(--fd);font-size:22px;margin-bottom:7px;}
+.modal-desc{font-size:12.5px;color:rgba(26,26,46,.55);margin-bottom:22px;line-height:1.6;}
+.modal-input{width:100%;padding:11px 13px;border:1.5px solid var(--rule);border-radius:4px;font-family:var(--fb);font-size:13.5px;background:var(--paper-warm);color:var(--ink);outline:none;transition:border-color .15s;margin-bottom:7px;}
+.modal-input:focus{border-color:var(--accent);}
+.modal-error{font-size:11.5px;color:var(--danger);font-family:var(--fm);min-height:17px;margin-bottom:14px;}
+.modal-btns{display:flex;gap:9px;}
+
+/* ═══ TOAST ═══ */
+#toast{
+  position:fixed;bottom:40px;right:24px;background:var(--ink);color:#fff;
+  padding:10px 18px;border-radius:6px;font-family:var(--fm);font-size:10.5px;
+  letter-spacing:.1em;text-transform:uppercase;z-index:500;
+  box-shadow:0 4px 20px rgba(0,0,0,.3);transform:translateY(20px);opacity:0;
+  transition:all .25s cubic-bezier(.4,0,.2,1);pointer-events:none;display:flex;align-items:center;gap:8px;
+}
+#toast.show{transform:translateY(0);opacity:1;}
+#toast .toast-icon{font-size:14px;}
+
+/* ═══ EDIT MODE ═══ */
+body.edit-mode [contenteditable]{outline:none;border-radius:2px;transition:background .12s;}
+body.edit-mode [contenteditable]:hover{background:rgba(152,117,193,.07);cursor:text;}
+body.edit-mode [contenteditable]:focus{background:rgba(152,117,193,.12);box-shadow:0 0 0 2px rgba(152,117,193,.28);}
+.edit-hint{display:none;font-family:var(--fm);font-size:9px;color:var(--accent);letter-spacing:.1em;text-transform:uppercase;margin-left:6px;vertical-align:middle;opacity:.7;}
+body.edit-mode .edit-hint{display:inline;}
+
+/* ═══ PRINT ═══ */
+@media print{
+  #sidebar,#toolbar,#wc-bar,#history-panel,#add-section-panel,#toast,#find-bar{display:none!important;}
+  #main{margin:0;padding:24px 40px;max-width:100%;}
+  .dept-panel{display:block!important;}
+  .dept-tabs{display:none;}
+}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside id="sidebar">
+  <div class="sb-head">
+    <div class="sb-logo">TCF / Carcino Foundation</div>
+    <div class="sb-title">Organisation Constitution</div>
+    <div class="sb-sub">v1.0 — Working Draft</div>
+  </div>
+  <nav class="sb-nav">
+    <div class="nav-group-label">Preamble</div>
+    <a class="nav-link" onclick="navTo('preamble',this)">
+      <span class="dot" style="background:#9875c1"></span>§ 0 — Introduction
+    </a>
+    <div class="nav-group-label">Governance</div>
+    <a class="nav-link" onclick="navTo('resignation',this)">
+      <span class="dot" style="background:#c9a84c"></span>§ 1 — Resignation Process
+    </a>
+    <a class="nav-link sub" onclick="navTo('resign-member',this)">— Normal Members</a>
+    <a class="nav-link sub" onclick="navTo('resign-board',this)">— Board Members</a>
+    <div class="nav-group-label">Departments</div>
+    <a class="nav-link" onclick="navTo('recruitment',this)">
+      <span class="dot" style="background:#2a9d8f"></span>§ 2 — Recruitment & Interview
+    </a>
+    <a class="nav-link sub" onclick="navTo('dept-recruitment',this)">— By Department</a>
+    <div class="nav-group-label">Upcoming</div>
+    <a class="nav-link" id="dynamic-nav" style="opacity:.35;cursor:default;">§ 3+ — More Sections</a>
+  </nav>
+  <div class="sb-foot">
+    <button id="edit-toggle-btn" onclick="requestEdit()">
+      <span id="edit-btn-icon">✦</span>
+      <span id="edit-btn-label">Enable Editing</span>
+    </button>
+    <div class="sb-ver">Breaking Down Cancer — For Everyone</div>
+  </div>
+</aside>
+
+<!-- FORMATTING TOOLBAR -->
+<div id="toolbar">
+
+  <!-- Style selector -->
+  <div class="tb-group">
+    <select class="tb-select" id="format-block" onchange="applyBlock(this.value)">
+      <option value="p">Paragraph</option>
+      <option value="h2">Heading 1</option>
+      <option value="h3">Heading 2</option>
+      <option value="h4">Heading 3</option>
+    </select>
+  </div>
+  <div class="tb-sep"></div>
+
+  <!-- Text formatting -->
+  <div class="tb-group">
+    <button class="tb-btn icon-only" onclick="fmt('bold')" title="Bold"><span class="tb-ico"><b>B</b></span></button>
+    <button class="tb-btn icon-only" onclick="fmt('italic')" title="Italic"><span class="tb-ico"><i>I</i></span></button>
+    <button class="tb-btn icon-only" onclick="fmt('underline')" title="Underline"><span class="tb-ico"><u>U</u></span></button>
+    <button class="tb-btn icon-only" onclick="fmt('strikeThrough')" title="Strikethrough"><span class="tb-ico"><s>S</s></span></button>
+  </div>
+  <div class="tb-sep"></div>
+
+  <!-- Lists -->
+  <div class="tb-group">
+    <button class="tb-btn" onclick="fmt('insertUnorderedList')">
+      <span class="tb-ico">☰</span><span class="tb-lbl">Bullets</span>
+    </button>
+    <button class="tb-btn" onclick="fmt('insertOrderedList')">
+      <span class="tb-ico">①</span><span class="tb-lbl">Numbered</span>
+    </button>
+    <button class="tb-btn" onclick="fmt('indent')">
+      <span class="tb-ico">→</span><span class="tb-lbl">Indent</span>
+    </button>
+    <button class="tb-btn" onclick="fmt('outdent')">
+      <span class="tb-ico">←</span><span class="tb-lbl">Outdent</span>
+    </button>
+  </div>
+  <div class="tb-sep"></div>
+
+  <!-- Alignment -->
+  <div class="tb-group">
+    <button class="tb-btn" onclick="fmt('justifyLeft')">
+      <span class="tb-ico">⬛</span><span class="tb-lbl">Left</span>
+    </button>
+    <button class="tb-btn" onclick="fmt('justifyCenter')">
+      <span class="tb-ico">▣</span><span class="tb-lbl">Center</span>
+    </button>
+    <button class="tb-btn" onclick="fmt('justifyRight')">
+      <span class="tb-ico">▪</span><span class="tb-lbl">Right</span>
+    </button>
+  </div>
+  <div class="tb-sep"></div>
+
+  <!-- Undo / Redo -->
+  <div class="tb-group">
+    <button class="tb-btn" onclick="execUndo()">
+      <span class="tb-ico">↩</span><span class="tb-lbl">Undo</span>
+    </button>
+    <button class="tb-btn" onclick="execRedo()">
+      <span class="tb-ico">↪</span><span class="tb-lbl">Redo</span>
+    </button>
+  </div>
+  <div class="tb-sep"></div>
+
+  <!-- Tools -->
+  <div class="tb-group">
+    <button class="tb-btn" onclick="toggleFindBar()">
+      <span class="tb-ico">🔍</span><span class="tb-lbl">Find</span>
+    </button>
+    <button class="tb-btn" onclick="addInlineComment()">
+      <span class="tb-ico">💬</span><span class="tb-lbl">Comment</span>
+    </button>
+    <button class="tb-btn" onclick="openAddSection()">
+      <span class="tb-ico" style="font-size:16px;font-weight:300;line-height:.9">+</span><span class="tb-lbl">Add Section</span>
+    </button>
+    <button class="tb-btn" onclick="toggleHistory()">
+      <span class="tb-ico">🕐</span><span class="tb-lbl">History</span>
+    </button>
+  </div>
+
+  <div class="tb-spacer"></div>
+
+  <!-- Right actions -->
+  <div class="tb-group">
+    <button class="tb-action-btn ghost" onclick="window.print()">
+      <span class="tb-btn-ico">🖨</span> Print / PDF
+    </button>
+    <button class="tb-action-btn tb-save-btn" id="save-btn" onclick="saveDoc()">
+      <span id="save-btn-ico">⬇</span>
+      <span id="save-btn-label">Save</span>
+    </button>
+  </div>
+
+</div>
+
+<!-- FIND & REPLACE BAR -->
+<div id="find-bar">
+  <span class="fr-label">Find</span>
+  <input class="fr-input" id="fr-find" placeholder="Search…" oninput="doFind()" onkeydown="frKeyNav(event)"/>
+  <span class="fr-label">Replace</span>
+  <input class="fr-input" id="fr-replace" placeholder="Replace with…"/>
+  <span class="fr-count" id="fr-count">—</span>
+  <button class="fr-btn" onclick="doReplace()">Replace</button>
+  <button class="fr-btn" onclick="doReplaceAll()">All</button>
+  <button class="fr-btn" onclick="frPrev()">↑</button>
+  <button class="fr-btn" onclick="frNext()">↓</button>
+  <span class="fr-close" onclick="toggleFindBar()">×</span>
+</div>
+
+<!-- MAIN DOCUMENT -->
+<main id="main">
+
+  <!-- DOCUMENT HEADER -->
+  <header class="doc-header" id="preamble">
+    <div class="doc-eyebrow">The Carcino Foundation</div>
+    <h1 class="doc-title" contenteditable="false">Organisation<br>Constitution</h1>
+    <p class="doc-subtitle" contenteditable="false">This document establishes the foundational guidelines, governance structure, and operational processes of The Carcino Foundation (TCF) — a student-led cancer awareness and education initiative.</p>
+    <div class="doc-meta">
+      <div class="meta-item"><span class="meta-label">Status</span><span class="meta-value" contenteditable="false">Working Draft</span></div>
+      <div class="meta-item"><span class="meta-label">Version</span><span class="meta-value" contenteditable="false">1.0.0</span></div>
+      <div class="meta-item"><span class="meta-label">Established</span><span class="meta-value" contenteditable="false">June 2026</span></div>
+      <div class="meta-item"><span class="meta-label">Jurisdiction</span><span class="meta-value" contenteditable="false">All TCF Chapters</span></div>
+    </div>
+  </header>
+
+  <!-- § 0 PREAMBLE -->
+  <section class="section" id="preamble-section">
+    <div class="section-number">Section 00</div>
+    <h2 class="section-title" contenteditable="false">Preamble <span class="edit-hint">click to edit</span></h2>
+    <div class="body-text">
+      <p contenteditable="false">The Carcino Foundation (hereinafter referred to as "TCF" or "the Organisation") is a student-led initiative dedicated to breaking down cancer — its science, its impact, and its human stories — for anyone and everyone. TCF operates across departments, each contributing uniquely to its mission of accessible cancer education.</p>
+      <p contenteditable="false">This Constitution serves as the supreme governing document of TCF. All policies, decisions, and operations of the Organisation shall be consistent with the provisions set forth herein. Any matter not addressed in this Constitution shall be resolved by the Leadership team in accordance with the spirit of this document.</p>
+    </div>
+    <div class="callout">
+      <div class="callout-label">Core Mission</div>
+      <p contenteditable="false">Breaking Down Cancer for Anyone and Everyone — through education, design, technology, outreach, and storytelling.</p>
+    </div>
+  </section>
+
+  <hr class="section-divider"/>
+
+  <!-- § 1 RESIGNATION -->
+  <section class="section" id="resignation">
+    <div class="section-number">Section 01</div>
+    <h2 class="section-title" contenteditable="false">Resignation Process</h2>
+    <div class="body-text">
+      <p contenteditable="false">TCF values the contributions of every member and acknowledges that circumstances may require an individual to step down from their role. This section outlines the formal procedures for resignation to ensure continuity of work and a respectful transition.</p>
+    </div>
+
+    <div class="subsection" id="resign-member">
+      <h3 class="subsection-title" contenteditable="false">1a — Normal Members</h3>
+      <div class="body-text">
+        <p contenteditable="false">A normal member is any individual who has formally joined TCF in a non-board capacity, including contributors, volunteers, and department team members.</p>
+      </div>
+      <ol class="numbered-list">
+        <li contenteditable="false"><span>The member must submit a written resignation notice to their respective Department Head at least <strong>7 calendar days</strong> prior to their intended last day.</span></li>
+        <li contenteditable="false"><span>The notice must include: (a) the member's full name and department, (b) their intended last working date, and (c) a brief reason for resignation (optional but encouraged).</span></li>
+        <li contenteditable="false"><span>During the notice period, the member is expected to complete any pending tasks, hand over ongoing work, and brief their department head or a designated successor.</span></li>
+        <li contenteditable="false"><span>The Department Head shall acknowledge the resignation within 3 working days and formally inform the Leadership team.</span></li>
+        <li contenteditable="false"><span>Upon completion of the notice period, the member's access to TCF platforms, channels, and internal resources shall be revoked in a structured manner by the Development team.</span></li>
+        <li contenteditable="false"><span>Members who resign in good standing may remain in the TCF alumni network and are eligible for re-application in the future.</span></li>
+      </ol>
+      <div class="callout purple">
+        <div class="callout-label">Note</div>
+        <p contenteditable="false">In exceptional circumstances (health, emergencies), the 7-day notice requirement may be waived at the discretion of the Leadership team.</p>
+      </div>
+    </div>
+
+    <div class="subsection" id="resign-board">
+      <h3 class="subsection-title" contenteditable="false">1b — Board Members</h3>
+      <div class="body-text">
+        <p contenteditable="false">A board member includes all individuals holding Leadership positions, Department Heads, Co-Heads, and any formally designated strategic roles within TCF.</p>
+      </div>
+      <ol class="numbered-list">
+        <li contenteditable="false"><span>A board member must submit a formal resignation letter to the full Leadership team at least <strong>21 calendar days</strong> prior to their intended last day.</span></li>
+        <li contenteditable="false"><span>The resignation letter must include: (a) the board member's name and role, (b) effective resignation date, (c) a transition plan, and (d) any ongoing commitments or critical information to be handed over.</span></li>
+        <li contenteditable="false"><span>The board member must actively participate in identifying or onboarding a successor during the notice period.</span></li>
+        <li contenteditable="false"><span>A formal exit meeting with the Leadership team is mandatory. This meeting shall document knowledge transfer, unresolved responsibilities, and any organisational feedback.</span></li>
+        <li contenteditable="false"><span>The board member must transfer all administrative credentials, documents, and access permissions in an organised handover before their last day.</span></li>
+        <li contenteditable="false"><span>The Leadership team shall formally acknowledge the resignation and communicate the transition to the broader TCF team within 5 working days.</span></li>
+        <li contenteditable="false"><span>Board members who resign in good standing are recognised as TCF Alumni and may be invited to serve in an advisory capacity.</span></li>
+      </ol>
+      <table class="doc-table" style="margin-top:22px">
+        <thead><tr><th>Role Type</th><th>Notice Period</th><th>Exit Meeting</th><th>Successor Handover</th></tr></thead>
+        <tbody>
+          <tr><td contenteditable="false">Normal Member</td><td contenteditable="false">7 days</td><td contenteditable="false">Optional</td><td contenteditable="false">Encouraged</td></tr>
+          <tr><td contenteditable="false">Department Head / Co-Head</td><td contenteditable="false">21 days</td><td contenteditable="false">Required</td><td contenteditable="false">Required</td></tr>
+          <tr><td contenteditable="false">Leadership / Founder</td><td contenteditable="false">21+ days</td><td contenteditable="false">Required</td><td contenteditable="false">Required</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <hr class="section-divider"/>
+
+  <!-- § 2 RECRUITMENT -->
+  <section class="section" id="recruitment">
+    <div class="section-number">Section 02</div>
+    <h2 class="section-title" contenteditable="false">Interview &amp; Recruitment Process</h2>
+    <div class="body-text">
+      <p contenteditable="false">TCF recruits talent through a structured, department-specific process. All recruitment cycles are initiated by the Leadership team in coordination with respective Department Heads. The process is designed to be fair, transparent, and aligned with TCF's mission-driven culture.</p>
+    </div>
+    <div class="callout">
+      <div class="callout-label">General Eligibility</div>
+      <p contenteditable="false">All applicants must be students or early professionals who resonate with TCF's mission. There are no age or institutional restrictions. All applicants must agree to the TCF Code of Conduct upon joining.</p>
+    </div>
+    <div id="dept-recruitment" style="margin-top:28px">
+      <div class="dept-tabs">
+        <button class="dept-tab active" onclick="showDept('leadership',this)">Leadership</button>
+        <button class="dept-tab" onclick="showDept('writers',this)">Writers' Block</button>
+        <button class="dept-tab" onclick="showDept('design',this)">Design Lab</button>
+        <button class="dept-tab" onclick="showDept('dev',this)">Development</button>
+        <button class="dept-tab" onclick="showDept('pr',this)">PR &amp; Marketing</button>
+      </div>
+
+      <div class="dept-panel active" id="panel-leadership">
+        <span class="dept-badge badge-leadership">Leadership</span>
+        <h3 class="subsection-title" contenteditable="false">Leadership Recruitment</h3>
+        <div class="body-text"><p contenteditable="false">Leadership roles at TCF are filled through internal promotion, nomination by existing board members, or a structured succession process. External recruitment is only considered in founding or restructuring scenarios.</p></div>
+        <ol class="numbered-list">
+          <li contenteditable="false"><span><strong>Nomination:</strong> Existing board members nominate candidates based on demonstrated commitment, performance, and alignment with TCF's mission.</span></li>
+          <li contenteditable="false"><span><strong>Review Period:</strong> Nominees are evaluated over a minimum of 4 weeks based on their work history, leadership potential, and interpersonal skills.</span></li>
+          <li contenteditable="false"><span><strong>Leadership Interview:</strong> Shortlisted candidates are interviewed by the full Leadership team covering vision, decision-making scenarios, and organisational strategy.</span></li>
+          <li contenteditable="false"><span><strong>Consensus Decision:</strong> Appointment requires unanimous or near-unanimous agreement from existing Leadership, formally documented.</span></li>
+          <li contenteditable="false"><span><strong>Onboarding:</strong> New leadership members undergo a structured 2-week onboarding with full access to all organisational documents, processes, and credentials.</span></li>
+        </ol>
+      </div>
+
+      <div class="dept-panel" id="panel-writers">
+        <span class="dept-badge badge-writers">Writers' Block</span>
+        <h3 class="subsection-title" contenteditable="false">Writers' Block Recruitment</h3>
+        <div class="body-text"><p contenteditable="false">The Writers' Block department handles all written content — articles, educational posts, newsletters, and scripts. Recruitment seeks communicators who can translate complex medical information into accessible language.</p></div>
+        <ol class="numbered-list">
+          <li contenteditable="false"><span><strong>Open Application:</strong> Applicants submit a short writing sample (200–400 words) on a cancer-related topic of their choice via the TCF recruitment form.</span></li>
+          <li contenteditable="false"><span><strong>Screening:</strong> The Department Head reviews submissions for clarity, accuracy, tone, and alignment with TCF's voice. Shortlisting completed within 7 days.</span></li>
+          <li contenteditable="false"><span><strong>Writing Task:</strong> Shortlisted applicants receive a time-bound 300-word explainer task to be submitted within 48 hours.</span></li>
+          <li contenteditable="false"><span><strong>Interview:</strong> A 15–20 minute interview with the Writers' Block Head and a Leadership representative covering the writing sample, availability, and long-term interest.</span></li>
+          <li contenteditable="false"><span><strong>Decision &amp; Offer:</strong> Successful applicants receive an offer within 5 working days. A 4-week probationary period applies, during which 1–2 pieces are expected.</span></li>
+        </ol>
+      </div>
+
+      <div class="dept-panel" id="panel-design">
+        <span class="dept-badge badge-design">Design Lab</span>
+        <h3 class="subsection-title" contenteditable="false">Design Lab Recruitment</h3>
+        <div class="body-text"><p contenteditable="false">Design Lab handles all visual output — social media graphics, branding assets, infographics, and UI elements. Candidates must demonstrate visual literacy and sensitivity to communicating health content with empathy.</p></div>
+        <ol class="numbered-list">
+          <li contenteditable="false"><span><strong>Open Application:</strong> Applicants submit a portfolio link or 3–5 design samples. Figma or Adobe Suite experience preferred but not required.</span></li>
+          <li contenteditable="false"><span><strong>Portfolio Review:</strong> The Design Head reviews for aesthetics, communication effectiveness, and versatility. Shortlisting within 7 days.</span></li>
+          <li contenteditable="false"><span><strong>Design Brief Task:</strong> Shortlisted candidates receive a TCF design brief (e.g., a social media campaign post) to submit within 72 hours.</span></li>
+          <li contenteditable="false"><span><strong>Interview:</strong> A 20-minute call with the Design Head to walk through the brief, design thinking, tools used, and collaboration style.</span></li>
+          <li contenteditable="false"><span><strong>Decision &amp; Onboarding:</strong> Accepted designers are added to TCF's design workspace and briefed on brand guidelines, asset libraries, and content calendar rhythms.</span></li>
+        </ol>
+      </div>
+
+      <div class="dept-panel" id="panel-dev">
+        <span class="dept-badge badge-dev">Development</span>
+        <h3 class="subsection-title" contenteditable="false">Development Recruitment</h3>
+        <div class="body-text"><p contenteditable="false">Development manages TCF's digital infrastructure — websites, platforms, databases, and internal tools. Candidates should be proficient in at least one relevant technology stack.</p></div>
+        <ol class="numbered-list">
+          <li contenteditable="false"><span><strong>Open Application:</strong> Applicants submit a brief statement of interest and links to relevant projects (GitHub, deployed sites). Stack preferences and experience level required.</span></li>
+          <li contenteditable="false"><span><strong>Technical Screening:</strong> The Development Head reviews for relevant experience and project quality. Shortlisting within 7 days.</span></li>
+          <li contenteditable="false"><span><strong>Technical Task:</strong> A scoped task relevant to TCF's stack is assigned with a 72-hour window.</span></li>
+          <li contenteditable="false"><span><strong>Interview:</strong> A 25–30 minute technical and culture interview with the Dev Head covering the task, problem-solving approach, and team collaboration.</span></li>
+          <li contenteditable="false"><span><strong>Decision &amp; Access:</strong> Accepted members are onboarded with repository access, project management tools, and briefed on coding conventions.</span></li>
+        </ol>
+      </div>
+
+      <div class="dept-panel" id="panel-pr">
+        <span class="dept-badge badge-pr">PR &amp; Marketing</span>
+        <h3 class="subsection-title" contenteditable="false">PR &amp; Marketing Recruitment</h3>
+        <div class="body-text"><p contenteditable="false">PR &amp; Marketing drives TCF's public presence — social media strategy, campaigns, partnerships, and brand storytelling. Candidates should be creative communicators with a passion for advocacy.</p></div>
+        <ol class="numbered-list">
+          <li contenteditable="false"><span><strong>Open Application:</strong> Applicants submit a short cover statement and examples of past campaigns, social media work, or PR writing.</span></li>
+          <li contenteditable="false"><span><strong>Screening:</strong> The PR Head reviews for communication skills, campaign awareness, and cultural fit. Shortlisting within 7 days.</span></li>
+          <li contenteditable="false"><span><strong>Campaign Pitch Task:</strong> Shortlisted candidates pitch a 3-point mini-campaign concept for a hypothetical TCF awareness week, submitted within 48 hours.</span></li>
+          <li contenteditable="false"><span><strong>Interview:</strong> A 20-minute conversation with the PR Head and a Leadership representative covering the pitch, audience knowledge, and strategic thinking.</span></li>
+          <li contenteditable="false"><span><strong>Decision &amp; Onboarding:</strong> Accepted members are introduced to the content calendar, social accounts, campaign archives, and partner contact lists.</span></li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <hr class="section-divider"/>
+
+  <!-- FUTURE SECTIONS PLACEHOLDER -->
+  <section class="section" id="future-sections">
+    <div class="section-number">Section 03+</div>
+    <h2 class="section-title" style="color:rgba(26,26,46,.28)">Further Sections — Upcoming</h2>
+    <p class="body-text" style="color:rgba(26,26,46,.32)" contenteditable="false">Enable editing mode to add new sections. Use the <strong style="font-weight:600">+ Add Section</strong> button in the toolbar above.</p>
+  </section>
+
+  <!-- DYNAMIC SECTIONS APPENDED HERE -->
+  <div id="dynamic-sections"></div>
+
+</main>
+
+<!-- WORD COUNT BAR -->
+<div id="wc-bar">
+  <div class="wc-item">Words<span id="wc-words">—</span></div>
+  <div class="wc-item">Characters<span id="wc-chars">—</span></div>
+  <div class="wc-item">Sections<span id="wc-sections">—</span></div>
+  <div class="wc-item">Last saved<span id="wc-saved">Never</span></div>
+</div>
+
+<!-- HISTORY PANEL -->
+<div id="history-panel">
+  <div class="hp-head">
+    <h3 class="hp-title">Version History</h3>
+    <span class="hp-close" onclick="toggleHistory()">×</span>
+  </div>
+  <div class="hp-list" id="hp-list">
+    <div class="hp-empty">No versions saved yet.<br>Click Save to create a snapshot.</div>
+  </div>
+</div>
+
+<!-- ADD SECTION PANEL -->
+<div id="add-section-panel">
+  <div class="asp-head">
+    <div class="asp-title">Add New Section</div>
+    <div class="asp-sub">Choose a template and fill in the details</div>
+  </div>
+  <div class="asp-body">
+    <label class="asp-label">Section Title</label>
+    <input class="asp-input" id="asp-title" placeholder="e.g. Code of Conduct"/>
+    <label class="asp-label">Section Number</label>
+    <input class="asp-input" id="asp-num" placeholder="e.g. 03"/>
+    <label class="asp-label">Template</label>
+    <div class="asp-template-grid" id="asp-templates">
+      <button class="asp-template selected" onclick="selectTemplate(this,'blank')">
+        <div class="asp-template-name">Blank</div>
+        <div class="asp-template-desc">Just a title and empty body</div>
+      </button>
+      <button class="asp-template" onclick="selectTemplate(this,'policy')">
+        <div class="asp-template-name">Policy</div>
+        <div class="asp-template-desc">Numbered rules with a callout</div>
+      </button>
+      <button class="asp-template" onclick="selectTemplate(this,'process')">
+        <div class="asp-template-name">Process</div>
+        <div class="asp-template-desc">Step-by-step with a note box</div>
+      </button>
+      <button class="asp-template" onclick="selectTemplate(this,'table')">
+        <div class="asp-template-name">Table</div>
+        <div class="asp-template-desc">Summary table with intro text</div>
+      </button>
+    </div>
+    <label class="asp-label">Opening Paragraph</label>
+    <textarea class="asp-textarea" id="asp-body" placeholder="Write an introductory paragraph for this section…"></textarea>
+  </div>
+  <div class="asp-foot">
+    <button class="btn-primary" onclick="insertSection()">Insert Section</button>
+    <button class="btn-ghost" onclick="closeAddSection()">Cancel</button>
+  </div>
+</div>
+
+<!-- INLINE COMMENT INPUT -->
+<div class="inline-comment-input" id="comment-input-box">
+  <textarea id="comment-text" placeholder="Add a comment…"></textarea>
+  <div class="inline-comment-input-btns">
+    <button class="ic-btn ic-post" onclick="postComment()">Post</button>
+    <button class="ic-btn ic-cancel" onclick="cancelComment()">Cancel</button>
+  </div>
+</div>
+
+<!-- PASSWORD MODAL -->
+<div class="modal-overlay" id="modal-overlay">
+  <div class="modal">
+    <div class="modal-eyebrow">TCF Constitution</div>
+    <h2 class="modal-title">Enable Editing</h2>
+    <p class="modal-desc">Enter the editor password to unlock full editing for this document.</p>
+    <input type="password" class="modal-input" id="pw-input" placeholder="Enter password…" onkeydown="if(event.key==='Enter')submitPw()"/>
+    <div class="modal-error" id="pw-error"></div>
+    <div class="modal-btns">
+      <button class="btn-primary" onclick="submitPw()">Unlock</button>
+      <button class="btn-ghost" onclick="closeModal()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast"><span class="toast-icon" id="toast-icon">✓</span><span id="toast-msg"></span></div>
+
+<script>
+// ══════════════════════════════════════════
+// CONFIG
+// ══════════════════════════════════════════
+const EDIT_PASSWORD = "tcf2026";
+let editEnabled = false;
+let selectedTemplate = 'blank';
+let versions = [];
+let comments = [];
+let findMatches = [];
+let findIdx = 0;
+let findActive = false;
+let pendingCommentEl = null;
+
+// ══════════════════════════════════════════
+// PASSWORD & EDIT MODE
+// ══════════════════════════════════════════
+function requestEdit(){
+  if(editEnabled){ disableEdit(); }
+  else{ document.getElementById('modal-overlay').classList.add('open'); setTimeout(()=>document.getElementById('pw-input').focus(),80); }
+}
+function submitPw(){
+  const v=document.getElementById('pw-input').value;
+  const err=document.getElementById('pw-error');
+  if(v===EDIT_PASSWORD){ enableEdit(); closeModal(); }
+  else{ err.textContent='Incorrect password. Try again.'; document.getElementById('pw-input').value=''; document.getElementById('pw-input').focus(); }
+}
+function closeModal(){
+  document.getElementById('modal-overlay').classList.remove('open');
+  document.getElementById('pw-input').value='';
+  document.getElementById('pw-error').textContent='';
+}
+function enableEdit(){
+  editEnabled=true;
+  document.body.classList.add('edit-mode');
+  document.querySelectorAll('[contenteditable]').forEach(el=>el.setAttribute('contenteditable','true'));
+  document.getElementById('toolbar').classList.add('visible');
+  document.getElementById('main').classList.add('with-toolbar');
+  document.getElementById('wc-bar').classList.add('visible');
+  document.getElementById('edit-toggle-btn').classList.add('active');
+  document.getElementById('edit-btn-label').textContent='Disable Editing';
+  updateWordCount();
+  toast('✦','Editing mode active','var(--accent)');
+}
+function disableEdit(){
+  editEnabled=false;
+  document.body.classList.remove('edit-mode');
+  document.querySelectorAll('[contenteditable]').forEach(el=>el.setAttribute('contenteditable','false'));
+  document.getElementById('toolbar').classList.remove('visible');
+  document.getElementById('main').classList.remove('with-toolbar');
+  document.getElementById('wc-bar').classList.remove('visible');
+  document.getElementById('edit-toggle-btn').classList.remove('active');
+  document.getElementById('edit-btn-label').textContent='Enable Editing';
+  hideFindBar();
+  toast('✓','Editing disabled');
+}
+
+// ══════════════════════════════════════════
+// FORMATTING
+// ══════════════════════════════════════════
+function fmt(cmd){ document.execCommand(cmd,false,null); }
+function applyBlock(tag){ document.execCommand('formatBlock',false,tag); }
+function execUndo(){ document.execCommand('undo'); }
+function execRedo(){ document.execCommand('redo'); }
+
+// ══════════════════════════════════════════
+// DEPT TABS
+// ══════════════════════════════════════════
+function showDept(id,btn){
+  document.querySelectorAll('.dept-panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.dept-tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('panel-'+id).classList.add('active');
+  if(btn) btn.classList.add('active');
+}
+
+// ══════════════════════════════════════════
+// NAVIGATION
+// ══════════════════════════════════════════
+function navTo(id,el){
+  const target=document.getElementById(id);
+  if(target) target.scrollIntoView({behavior:'smooth',block:'start'});
+  document.querySelectorAll('.nav-link').forEach(l=>l.classList.remove('active'));
+  if(el) el.classList.add('active');
+}
+
+// ══════════════════════════════════════════
+// WORD COUNT
+// ══════════════════════════════════════════
+function updateWordCount(){
+  const text=document.getElementById('main').innerText||'';
+  const words=text.trim().split(/\s+/).filter(Boolean).length;
+  const chars=text.replace(/\s/g,'').length;
+  const sections=document.querySelectorAll('.section').length;
+  document.getElementById('wc-words').textContent=' '+words.toLocaleString();
+  document.getElementById('wc-chars').textContent=' '+chars.toLocaleString();
+  document.getElementById('wc-sections').textContent=' '+sections;
+}
+document.getElementById('main').addEventListener('input',updateWordCount);
+
+// ══════════════════════════════════════════
+// SAVE / VERSION HISTORY
+// ══════════════════════════════════════════
+function saveDoc(){
+  if(!editEnabled){ toast('⚠','Enable editing first','var(--gold)'); return; }
+  const snapshot={
+    time:new Date(),
+    label:document.getElementById('main').querySelector('.doc-title').innerText.replace(/\n/g,' ').trim(),
+    html:document.getElementById('main').innerHTML
+  };
+  versions.unshift(snapshot);
+  if(versions.length>20) versions.pop();
+  renderHistoryList();
+  const now=new Date();
+  document.getElementById('wc-saved').textContent=' '+now.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+  const btn=document.getElementById('save-btn');
+  btn.classList.add('saved');
+  document.getElementById('save-btn-ico').textContent='✓';
+  document.getElementById('save-btn-label').textContent='Saved';
+  setTimeout(()=>{ btn.classList.remove('saved'); document.getElementById('save-btn-ico').textContent='⬇'; document.getElementById('save-btn-label').textContent='Save'; },2000);
+  toast('✓','Version saved');
+}
+function renderHistoryList(){
+  const list=document.getElementById('hp-list');
+  if(versions.length===0){ list.innerHTML='<div class="hp-empty">No versions saved yet.<br>Click Save to create a snapshot.</div>'; return; }
+  list.innerHTML=versions.map((v,i)=>`
+    <div class="hp-entry">
+      <div class="hp-entry-time">${v.time.toLocaleDateString()} ${v.time.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}</div>
+      <div class="hp-entry-label">Version ${versions.length-i} — ${v.label}</div>
+      <button class="hp-restore-btn" onclick="restoreVersion(${i})">Restore this version</button>
+    </div>
+  `).join('');
+}
+function restoreVersion(i){
+  if(!editEnabled){ toast('⚠','Enable editing to restore','var(--gold)'); return; }
+  if(!confirm('Restore this version? Current unsaved changes will be lost.')) return;
+  document.getElementById('main').innerHTML=versions[i].html;
+  document.querySelectorAll('[contenteditable]').forEach(el=>el.setAttribute('contenteditable','true'));
+  updateWordCount();
+  toggleHistory();
+  toast('↩','Version restored');
+}
+function toggleHistory(){
+  const p=document.getElementById('history-panel');
+  const isOpen=p.classList.contains('open');
+  document.getElementById('add-section-panel').classList.remove('open');
+  p.classList.toggle('open',!isOpen);
+}
+
+// ══════════════════════════════════════════
+// ADD SECTION
+// ══════════════════════════════════════════
+function openAddSection(){
+  if(!editEnabled){ toast('⚠','Enable editing first','var(--gold)'); return; }
+  document.getElementById('history-panel').classList.remove('open');
+  document.getElementById('add-section-panel').classList.add('open');
+}
+function closeAddSection(){
+  document.getElementById('add-section-panel').classList.remove('open');
+}
+function selectTemplate(el,id){
+  selectedTemplate=id;
+  document.querySelectorAll('.asp-template').forEach(t=>t.classList.remove('selected'));
+  el.classList.add('selected');
+}
+function insertSection(){
+  const title=document.getElementById('asp-title').value.trim()||'New Section';
+  const num=document.getElementById('asp-num').value.trim()||'0X';
+  const body=document.getElementById('asp-body').value.trim()||'Content goes here.';
+  let inner='';
+  if(selectedTemplate==='blank'){
+    inner=`<div class="body-text"><p contenteditable="${editEnabled?'true':'false'}">${body}</p></div>`;
+  } else if(selectedTemplate==='policy'){
+    inner=`<div class="body-text"><p contenteditable="${editEnabled?'true':'false'}">${body}</p></div>
+    <ol class="numbered-list">
+      <li contenteditable="${editEnabled?'true':'false'}"><span>First policy point — click to edit.</span></li>
+      <li contenteditable="${editEnabled?'true':'false'}"><span>Second policy point — click to edit.</span></li>
+      <li contenteditable="${editEnabled?'true':'false'}"><span>Third policy point — click to edit.</span></li>
+    </ol>
+    <div class="callout purple"><div class="callout-label">Important</div><p contenteditable="${editEnabled?'true':'false'}">Add an important note here.</p></div>`;
+  } else if(selectedTemplate==='process'){
+    inner=`<div class="body-text"><p contenteditable="${editEnabled?'true':'false'}">${body}</p></div>
+    <ol class="numbered-list">
+      <li contenteditable="${editEnabled?'true':'false'}"><span><strong>Step One:</strong> Description of step one.</span></li>
+      <li contenteditable="${editEnabled?'true':'false'}"><span><strong>Step Two:</strong> Description of step two.</span></li>
+      <li contenteditable="${editEnabled?'true':'false'}"><span><strong>Step Three:</strong> Description of step three.</span></li>
+    </ol>
+    <div class="callout"><div class="callout-label">Note</div><p contenteditable="${editEnabled?'true':'false'}">Add a contextual note here.</p></div>`;
+  } else if(selectedTemplate==='table'){
+    inner=`<div class="body-text"><p contenteditable="${editEnabled?'true':'false'}">${body}</p></div>
+    <table class="doc-table"><thead><tr><th>Column A</th><th>Column B</th><th>Column C</th></tr></thead>
+    <tbody>
+      <tr><td contenteditable="${editEnabled?'true':'false'}">Row 1, A</td><td contenteditable="${editEnabled?'true':'false'}">Row 1, B</td><td contenteditable="${editEnabled?'true':'false'}">Row 1, C</td></tr>
+      <tr><td contenteditable="${editEnabled?'true':'false'}">Row 2, A</td><td contenteditable="${editEnabled?'true':'false'}">Row 2, B</td><td contenteditable="${editEnabled?'true':'false'}">Row 2, C</td></tr>
+    </tbody></table>`;
+  }
+  const sectionId='section-'+Date.now();
+  const html=`
+    <hr class="section-divider"/>
+    <section class="section" id="${sectionId}">
+      <div class="section-number">Section ${num}</div>
+      <h2 class="section-title" contenteditable="${editEnabled?'true':'false'}">${title}</h2>
+      ${inner}
+    </section>`;
+  document.getElementById('dynamic-sections').insertAdjacentHTML('beforeend',html);
+  // Add nav link
+  const navLink=document.createElement('a');
+  navLink.className='nav-link';
+  navLink.innerHTML=`<span class="dot" style="background:var(--accent)"></span>§ ${num} — ${title}`;
+  navLink.onclick=function(){ navTo(sectionId,this); };
+  document.getElementById('dynamic-nav').insertAdjacentElement('afterend',navLink);
+  updateWordCount();
+  closeAddSection();
+  document.getElementById('asp-title').value='';
+  document.getElementById('asp-num').value='';
+  document.getElementById('asp-body').value='';
+  setTimeout(()=>{ document.getElementById(sectionId).scrollIntoView({behavior:'smooth',block:'start'}); },100);
+  toast('✦','Section added');
+}
+
+// ══════════════════════════════════════════
+// FIND & REPLACE
+// ══════════════════════════════════════════
+function toggleFindBar(){
+  findActive=!findActive;
+  document.getElementById('find-bar').classList.toggle('visible',findActive);
+  if(findActive){ setTimeout(()=>document.getElementById('fr-find').focus(),80); }
+  else{ clearHighlights(); }
+}
+function hideFindBar(){ findActive=false; document.getElementById('find-bar').classList.remove('visible'); clearHighlights(); }
+function clearHighlights(){
+  document.querySelectorAll('mark.highlight').forEach(m=>{
+    const parent=m.parentNode;
+    parent.replaceChild(document.createTextNode(m.textContent),m);
+    parent.normalize();
+  });
+  findMatches=[];
+  document.getElementById('fr-count').textContent='—';
+}
+function doFind(){
+  clearHighlights();
+  const q=document.getElementById('fr-find').value;
+  if(!q){ return; }
+  const main=document.getElementById('main');
+  const regex=new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'gi');
+  function walkText(node){
+    if(node.nodeType===3){
+      let text=node.textContent;
+      if(regex.test(text)){
+        regex.lastIndex=0;
+        const frag=document.createDocumentFragment();
+        let last=0,m;
+        while((m=regex.exec(text))!==null){
+          if(m.index>last) frag.appendChild(document.createTextNode(text.slice(last,m.index)));
+          const mark=document.createElement('mark');
+          mark.className='highlight';
+          mark.textContent=m[0];
+          frag.appendChild(mark);
+          last=regex.lastIndex;
+        }
+        if(last<text.length) frag.appendChild(document.createTextNode(text.slice(last)));
+        node.parentNode.replaceChild(frag,node);
+      }
+    } else if(node.nodeType===1&&node.nodeName!=='SCRIPT'&&node.nodeName!=='STYLE'&&node.nodeName!=='MARK'){
+      Array.from(node.childNodes).forEach(walkText);
+    }
+  }
+  walkText(main);
+  findMatches=Array.from(document.querySelectorAll('mark.highlight'));
+  findIdx=0;
+  document.getElementById('fr-count').textContent=findMatches.length?`${findIdx+1}/${findMatches.length}`:'0 found';
+  if(findMatches.length){ highlightCurrent(); }
+}
+function highlightCurrent(){
+  findMatches.forEach((m,i)=>m.classList.toggle('current',i===findIdx));
+  if(findMatches[findIdx]) findMatches[findIdx].scrollIntoView({behavior:'smooth',block:'center'});
+  document.getElementById('fr-count').textContent=`${findIdx+1}/${findMatches.length}`;
+}
+function frNext(){ if(!findMatches.length) return; findIdx=(findIdx+1)%findMatches.length; highlightCurrent(); }
+function frPrev(){ if(!findMatches.length) return; findIdx=(findIdx-1+findMatches.length)%findMatches.length; highlightCurrent(); }
+function frKeyNav(e){ if(e.key==='Enter'){ e.shiftKey?frPrev():frNext(); } if(e.key==='Escape') hideFindBar(); }
+function doReplace(){
+  if(!editEnabled){ toast('⚠','Enable editing to replace','var(--gold)'); return; }
+  if(!findMatches[findIdx]) return;
+  const rep=document.getElementById('fr-replace').value;
+  findMatches[findIdx].replaceWith(document.createTextNode(rep));
+  findMatches.splice(findIdx,1);
+  if(findIdx>=findMatches.length) findIdx=0;
+  document.getElementById('fr-count').textContent=findMatches.length?`${findIdx+1}/${findMatches.length}`:'0 found';
+  if(findMatches.length) highlightCurrent();
+  toast('✓','Replaced 1 match');
+}
+function doReplaceAll(){
+  if(!editEnabled){ toast('⚠','Enable editing to replace','var(--gold)'); return; }
+  const rep=document.getElementById('fr-replace').value;
+  const count=findMatches.length;
+  findMatches.forEach(m=>m.replaceWith(document.createTextNode(rep)));
+  findMatches=[];
+  document.getElementById('fr-count').textContent='0 found';
+  toast('✓',`Replaced ${count} match${count!==1?'es':''}`);
+}
+
+// ══════════════════════════════════════════
+// COMMENTS
+// ══════════════════════════════════════════
+function addInlineComment(){
+  if(!editEnabled){ toast('⚠','Enable editing to comment','var(--gold)'); return; }
+  const sel=window.getSelection();
+  if(!sel||sel.isCollapsed){ toast('⚠','Select some text first','var(--gold)'); return; }
+  const range=sel.getRangeAt(0);
+  const rect=range.getBoundingClientRect();
+  const box=document.getElementById('comment-input-box');
+  box.style.display='block';
+  box.style.top=(rect.bottom+window.scrollY+8)+'px';
+  box.style.left=Math.min(rect.left+window.scrollX, window.innerWidth-280)+'px';
+  box.dataset.range=JSON.stringify({startOffset:range.startOffset,endOffset:range.endOffset});
+  pendingCommentEl=range.cloneContents();
+  document.getElementById('comment-text').value='';
+  document.getElementById('comment-text').focus();
+  window._pendingRange=range;
+}
+function postComment(){
+  const text=document.getElementById('comment-text').value.trim();
+  if(!text){ cancelComment(); return; }
+  if(window._pendingRange){
+    const span=document.createElement('span');
+    span.style.background='rgba(201,168,76,.25)';
+    span.style.borderBottom='2px solid var(--gold)';
+    span.style.cursor='pointer';
+    span.style.position='relative';
+    const id='c'+Date.now();
+    span.dataset.commentId=id;
+    try{ window._pendingRange.surroundContents(span); } catch(e){}
+    comments.push({id,text,time:new Date()});
+    // Attach click for tooltip
+    span.onclick=function(e){
+      e.stopPropagation();
+      showCommentBubble(this,text);
+    };
+    window._pendingRange=null;
+  }
+  cancelComment();
+  toast('💬','Comment added');
+}
+function showCommentBubble(el,text){
+  document.querySelectorAll('.comment-bubble').forEach(b=>b.remove());
+  const bubble=document.createElement('div');
+  bubble.className='comment-bubble open';
+  bubble.innerHTML=`<span class="comment-bubble-close" onclick="this.parentNode.remove()">×</span><div class="comment-bubble-author">Comment</div>${text}`;
+  el.appendChild(bubble);
+}
+function cancelComment(){
+  document.getElementById('comment-input-box').style.display='none';
+  document.getElementById('comment-text').value='';
+  window._pendingRange=null;
+}
+document.addEventListener('click',function(e){
+  if(!e.target.closest('#comment-input-box')) cancelComment();
+  if(!e.target.closest('.comment-bubble')&&!e.target.closest('[data-comment-id]')){
+    document.querySelectorAll('.comment-bubble').forEach(b=>b.remove());
+  }
+});
+
+// ══════════════════════════════════════════
+// TOAST
+// ══════════════════════════════════════════
+let toastTimer;
+function toast(icon,msg,color){
+  clearTimeout(toastTimer);
+  const t=document.getElementById('toast');
+  document.getElementById('toast-icon').textContent=icon;
+  document.getElementById('toast-msg').textContent=msg;
+  t.style.background=color||'var(--ink)';
+  t.classList.add('show');
+  toastTimer=setTimeout(()=>t.classList.remove('show'),2400);
+}
+
+// ══════════════════════════════════════════
+// MODAL BACKDROP
+// ══════════════════════════════════════════
+document.getElementById('modal-overlay').addEventListener('click',function(e){ if(e.target===this) closeModal(); });
+
+// ══════════════════════════════════════════
+// SCROLL SPY
+// ══════════════════════════════════════════
+const spy=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      document.querySelectorAll('.nav-link').forEach(l=>l.classList.remove('active'));
+    }
+  });
+},{rootMargin:'-30% 0px -60% 0px'});
+document.querySelectorAll('.section').forEach(s=>spy.observe(s));
+
+// ══════════════════════════════════════════
+// KEYBOARD SHORTCUTS
+// ══════════════════════════════════════════
+document.addEventListener('keydown',e=>{
+  if((e.ctrlKey||e.metaKey)&&e.key==='s'){ e.preventDefault(); if(editEnabled) saveDoc(); }
+  if((e.ctrlKey||e.metaKey)&&e.key==='f'){ e.preventDefault(); if(editEnabled) toggleFindBar(); }
+  if(e.key==='Escape'){ hideFindBar(); document.getElementById('history-panel').classList.remove('open'); document.getElementById('add-section-panel').classList.remove('open'); }
+});
+</script>
+</body>
+</html>
